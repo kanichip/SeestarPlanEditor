@@ -105,30 +105,33 @@ class TargetDialog(QDialog):
         layout = QVBoxLayout(self)
         form = QFormLayout()
         layout.addLayout(form)
-        form.addRow('天体名', self.v['name'])
         fields = QGridLayout()
         fields.setColumnStretch(1, 1)
         fields.setColumnStretch(3, 1)
+        name_label = QLabel('天体名')
+        name_label.setBuddy(name)
+        fields.addWidget(name_label, 0, 0)
+        fields.addWidget(name, 0, 1, 1, 3)
         for row, column, label, key in [
-            (0, 0, '赤経', 'ra'), (0, 2, '赤緯', 'dec'),
-            (1, 0, '撮影時間', 'duration'),
-            (2, 0, '回転角', 'angle'), (2, 2, '倍率（1〜2）', 'scale'),
+            (1, 0, '赤経', 'ra'), (1, 2, '赤緯', 'dec'),
+            (2, 0, '撮影時間', 'duration'),
+            (3, 0, '回転角', 'angle'), (3, 2, '倍率（1〜2）', 'scale'),
         ]:
             caption = QLabel(label)
             caption.setBuddy(self.v[key])
             fields.addWidget(caption, row, column)
             fields.addWidget(self.v[key], row, column + 1)
         self.lp = QCheckBox('LPフィルタ')
-        fields.addWidget(self.lp, 1, 2, 1, 2)
+        fields.addWidget(self.lp, 2, 2, 1, 2)
         self.angle_slider = QSlider(Qt.Orientation.Horizontal)
         self.angle_slider.setRange(*ROTATION_RANGE)
         self.angle_slider.setAccessibleName('回転角')
-        fields.addWidget(self.angle_slider, 3, 0, 1, 2)
+        fields.addWidget(self.angle_slider, 4, 0, 1, 2)
         self.scale_slider = QSlider(Qt.Orientation.Horizontal)
         self.scale_slider.setRange(10, 20)
         self.scale_slider.setPageStep(1)
         self.scale_slider.setAccessibleName('辺の倍率')
-        fields.addWidget(self.scale_slider, 3, 2, 1, 2)
+        fields.addWidget(self.scale_slider, 4, 2, 1, 2)
         form.addRow(fields)
         self.setTabOrder(self.v['duration'], self.lp)
         self.setTabOrder(self.lp, self.v['angle'])
