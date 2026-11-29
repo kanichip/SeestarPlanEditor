@@ -833,7 +833,7 @@ class App(QMainWindow):
                 if not name.strip():
                     raise ValueError('天体名を入力してください。')
                 if extended_mosaic and len(name) > MOSAIC_TARGET_NAME_MAX_LENGTH:
-                    raise ValueError('拡張モザイクの場合は天文名は１７文字以内にしてください。')
+                    raise ValueError(f'天体名は{MOSAIC_TARGET_NAME_MAX_LENGTH}文字以内にしてください。')
                 if not name_field.hasAcceptableInput():
                     raise ValueError(name_field.toolTip())
                 name = name.strip()

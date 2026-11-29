@@ -13,8 +13,8 @@ from planner import DEFAULT_PANEL_OVERLAP_PERCENT, coordinate_text, parse_coordi
 
 ROTATION_RANGE = (-90, 90)
 ARCSECOND_STEPS = (3600, 60, 1)
-TARGET_NAME_MAX_LENGTH = 20
-MOSAIC_TARGET_NAME_MAX_LENGTH = 17
+TARGET_NAME_MAX_LENGTH = 50
+MOSAIC_TARGET_NAME_MAX_LENGTH = TARGET_NAME_MAX_LENGTH
 
 
 class TargetNameEdit(QLineEdit):
@@ -171,6 +171,6 @@ class TargetDialog(QDialog):
     def update_name_limit(self, extended_mosaic):
         limit = MOSAIC_TARGET_NAME_MAX_LENGTH if extended_mosaic else TARGET_NAME_MAX_LENGTH
         name = self.v['name']
-        name.validator().setRegularExpression(QRegularExpression(rf'[A-Za-z0-9 _-]{{1,{limit}}}'))
+        name.validator().setRegularExpression(QRegularExpression(rf'[A-Za-z0-9 _()-]{{1,{limit}}}'))
         name.setToolTip(
-            f'天体名は半角英数字、半角スペース、ハイフン（-）、アンダースコア（_）で{limit}文字以内にしてください。')
+            f'天体名は半角英数字、半角スペース、ハイフン（-）、アンダースコア（_）、括弧（(、)）で{limit}文字以内にしてください。')
