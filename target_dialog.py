@@ -95,7 +95,7 @@ class TargetDialog(QDialog):
         self.setWindowTitle('撮影対象の設定')
         self.setMinimumWidth(360)
         self.v = {key: QLineEdit(value) for key, value in {
-            'duration': '30',
+            'duration': '30', 'comment': '',
             'angle': '0', 'scale': '1.0',
         }.items()}
         name = self.v['name'] = TargetNameEdit()
@@ -112,6 +112,8 @@ class TargetDialog(QDialog):
         name_label.setBuddy(name)
         fields.addWidget(name_label, 0, 0)
         fields.addWidget(name, 0, 1, 1, 3)
+        fields.addWidget(QLabel('コメント'), 1, 0)
+        fields.addWidget(self.v['comment'], 1, 1, 1, 3)
         for row, column, label, key in [
             (1, 0, '赤経', 'ra'), (1, 2, '赤緯', 'dec'),
             (2, 0, '撮影時間', 'duration'),
@@ -119,19 +121,19 @@ class TargetDialog(QDialog):
         ]:
             caption = QLabel(label)
             caption.setBuddy(self.v[key])
-            fields.addWidget(caption, row, column)
-            fields.addWidget(self.v[key], row, column + 1)
+            fields.addWidget(caption, row + 1, column)
+            fields.addWidget(self.v[key], row + 1, column + 1)
         self.lp = QCheckBox('LPフィルタ')
-        fields.addWidget(self.lp, 2, 2, 1, 2)
+        fields.addWidget(self.lp, 3, 2, 1, 2)
         self.angle_slider = QSlider(Qt.Orientation.Horizontal)
         self.angle_slider.setRange(*ROTATION_RANGE)
         self.angle_slider.setAccessibleName('回転角')
-        fields.addWidget(self.angle_slider, 4, 0, 1, 2)
+        fields.addWidget(self.angle_slider, 5, 0, 1, 2)
         self.scale_slider = QSlider(Qt.Orientation.Horizontal)
         self.scale_slider.setRange(10, 20)
         self.scale_slider.setPageStep(1)
         self.scale_slider.setAccessibleName('辺の倍率')
-        fields.addWidget(self.scale_slider, 4, 2, 1, 2)
+        fields.addWidget(self.scale_slider, 5, 2, 1, 2)
         form.addRow(fields)
         self.setTabOrder(self.v['duration'], self.lp)
         self.setTabOrder(self.lp, self.v['angle'])

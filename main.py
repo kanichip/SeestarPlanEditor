@@ -238,7 +238,7 @@ class App(QMainWindow):
                 initial_start = clock(start_minutes)
             self.observation_latitude = float(stellarium_status['location']['latitude'])
             self.observation_longitude = float(stellarium_status['location']['longitude'])
-        self.setWindowTitle('Seestar Plan Editor v0.5.2')
+        self.setWindowTitle('Seestar Plan Editor v0.5.3')
         self.resize(350, 450)
         self.setMinimumSize(350, 400)
         self.targets = []
@@ -398,7 +398,7 @@ class App(QMainWindow):
             self.v[key].textChanged.connect(self.schedule_stellarium_frame)
         self.v['plan'].textChanged.connect(self.mark_dirty)
         self.v['start'].textChanged.connect(self.start_changed)
-        for key in ('name', 'ra', 'dec', 'duration', 'angle', 'scale'):
+        for key in ('name', 'comment', 'ra', 'dec', 'duration', 'angle', 'scale'):
             self.v[key].textChanged.connect(self.mark_form_dirty)
         self.lp.toggled.connect(self.mark_form_dirty)
         self.framing.toggled.connect(self.mark_form_dirty)
@@ -833,12 +833,12 @@ class App(QMainWindow):
                 if not name.strip():
                     raise ValueError('天体名を入力してください。')
                 if extended_mosaic and len(name) > MOSAIC_TARGET_NAME_MAX_LENGTH:
-                    raise ValueError(f'天体名は{MOSAIC_TARGET_NAME_MAX_LENGTH}文字以内にしてください。')
+                    raise ValueError('拡張モザイクの場合は天文名は１７文字以内にしてください。')
                 if not name_field.hasAcceptableInput():
                     raise ValueError(name_field.toolTip())
                 name = name.strip()
             t.update(target_id=t.get('target_id', secrets.randbelow(900000000)+100000000),
-                     target_name=name, alias_name=t.get('alias_name', ''),
+                     target_name=name, comment=self.v['comment'].text(), alias_name=t.get('alias_name', ''),
                      target_ra_dec=[self.input_number('ra', 0, 24-1e-10, '赤経'), self.input_number('dec', -90, 90, '赤緯')],
                      duration_min=int(self.v['duration'].text()),
                      lp_filter=self.lp.isChecked(), camera_mode='tele')
@@ -916,7 +916,7 @@ class App(QMainWindow):
         plan_date = self.observation_date
         for i, t in enumerate(self.targets):
             angle = (t.get('mosaic') or {}).get('angle')
-            item = QTreeWidgetItem([t['target_name'], clock(t['start_min']), str(t['duration_min']),
+            item = QTreeWidgetItem([t['target_name'] + ('\n' + t['comment'] if t.get('comment') else ''), clock(t['start_min']), str(t['duration_min']),
                                     'ON' if t['lp_filter'] else 'OFF',
                                     f'{angle:.0f}' if angle is not None else '—', str(i + 1)])
             item.setData(0, Qt.ItemDataRole.UserRole, i)
@@ -951,7 +951,7 @@ class App(QMainWindow):
         self.frame_deselected = False
         t = self.targets[self.editing]
         m = t.get('mosaic') or {}
-        values = dict(name=t['target_name'], ra=t['target_ra_dec'][0], dec=t['target_ra_dec'][1],
+        values = dict(name=t['target_name'], comment=t.get('comment', ''), ra=t['target_ra_dec'][0], dec=t['target_ra_dec'][1],
                       duration=t['duration_min'], angle=m.get('angle', 0),
                       scale=math.sqrt(m.get('scale', 1)))
         for k, v in values.items():
@@ -971,7 +971,7 @@ class App(QMainWindow):
         self.editing = None
         self.stellarium_selection_start = None
         self.tree.clearSelection()
-        for k in ('name', 'ra', 'dec'):
+        for k in ('name', 'comment', 'ra', 'dec'):
             self.v[k].setText('')
         self.set_number('angle', 0)
         self.v['scale'].setText('1.0')
@@ -1270,6 +1270,9 @@ def run_application():
     except (URLError, OSError, ValueError):
         QMessageBox.warning(None, 'Stellarium', 'Stellariumを起動させてください')
         return 1
+    stellarium_date = datetime.fromisoformat(stellarium_status['time']['local']).date()
+    if stellarium_date < date.today():
+        QMessageBox.warning(None, 'Stellarium', 'Stellariumの日付が過去になっています')
     window = App(stellarium_status)
     window.show()
     return application.exec()
